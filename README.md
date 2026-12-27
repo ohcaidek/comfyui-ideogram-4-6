@@ -1,9 +1,15 @@
 # Ideogram 4.6 — ComfyUI / Vast.ai
 
-Docker standalone, ComfyUI `v0.50.0`, PyTorch CUDA 12.8; không phụ thuộc
-image chung hoặc custom nodes (Ideogram 4.6 là node native từ ComfyUI
-0.48.0). Model tải lúc boot vào `/workspace/ComfyUI/models`, không nằm
-trong image. Tổng tải khoảng 21,3 GB mỗi instance mới.
+Phần ComfyUI lấy nguyên từ `ohcaidek/comfyui-qwen-image-2.1`: uv venv
+Python 3.12 tại `/opt/comfy-venv`, PyTorch CUDA 12.8 (sm_89 + sm_120),
+SageAttention 2.2 + Nunchaku, 95 custom node pack trong `nodes.txt`,
+ComfyUI-Manager `security_level = weak`, bootstrap đồng bộ seed sang
+`/storage/ComfyUI` (model route sang `/workspace/ComfyUI/models`), start
+tự chỉnh cờ theo VRAM/RAM (4090: `--reserve-vram 3.5`; 5090:
+`--disable-dynamic-vram`), luôn bật `--enable-cors-header`. Khác biệt duy
+nhất so với bản Qwen: ComfyUI ghim `v0.50.0` (Ideogram 4.6 cần >= 0.48.0),
+workflow đóng gói và danh sách model là của Ideogram. Model tải lúc boot,
+không nằm trong image. Tổng tải khoảng 21,3 GB mỗi instance mới.
 
 ## Model tự tải
 
