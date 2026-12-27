@@ -12,8 +12,14 @@ download() {
     echo "[SKIP] $name"; return
   fi
   echo "[DOWNLOAD] $name"
-  aria2c -c -x 8 -s 8 -k 4M --max-tries=4 --retry-wait=5 --auto-file-renaming=false \
-    -d "$staging" -o "$name" "$url"
+  if ! aria2c -c -x 8 -s 8 -k 4M --max-tries=4 --retry-wait=5 --auto-file-renaming=false \
+    -d "$staging" -o "$name" "$url"; then
+    # Civitai's signed B2 URL rejects aria2 multi-connection with 403;
+    # a single curl connection works.
+    echo "[RETRY-CURL] $name"
+    rm -f "$staging/$name" "$staging/$name.aria2"
+    curl -fSL --retry 3 -o "$staging/$name" "$url"
+  fi
   if [[ "$(stat -c %s "$staging/$name")" != "$bytes" ]]; then
     echo "[ERROR] Unexpected file size: $name" >&2; return 1
   fi
